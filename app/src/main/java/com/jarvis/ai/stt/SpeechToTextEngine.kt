@@ -95,7 +95,7 @@ class SpeechToTextEngine(context: Context) : Closeable {
                 whisper = OfflineWhisperModelConfig(
                     encoder = whisper.first.absolutePath,
                     decoder = whisper.second.absolutePath,
-                    language = "en",
+                    language = "it",
                     task = "transcribe",
                     tailPaddings = 1_000,
                 ),
