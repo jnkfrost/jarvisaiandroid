@@ -132,7 +132,9 @@ object ModelStore {
         val decoders = files.filter { it.extension.equals("onnx", true) && it.name.contains("decoder", true) }
         val tokenFiles = files.filter { it.extension.equals("txt", true) && it.name.contains("token", true) }
             .ifEmpty { listOfNotNull(fileNamed(files, "tokens.txt")) }
-        for (encoder in encoders) {
+        for (encoder in encoders.sortedBy {
+            if (it.name.startsWith("base-", ignoreCase = true)) 0 else 1
+        }) {
             val prefix = encoder.name.substringBefore("encoder", missingDelimiterValue = "")
             val decoder = decoders.firstOrNull {
                 it.name.startsWith(prefix, ignoreCase = true)
