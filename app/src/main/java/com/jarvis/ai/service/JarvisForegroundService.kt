@@ -256,25 +256,33 @@ class JarvisForegroundService : Service() {
         val tts = ttsEngine
         val router = llmRouter ?: return
         val tools = turnTools ?: return
+
         try {
-            updateStatus("Listening for your request…")
-            val recognized = speech.listenForCommand()
-            if (recognized.isBlank()) {
-                tts?.speak("I didn't catch that. Please try again.")
-                updateStatus("I didn't hear a request. Listening again.")
-                return
+            while (!stopping.get()) {
+                updateStatus("Listening for your request…")
+                val recognized = speech.listenForCommand()
+
+                if (recognized.isBlank()) {
+                    updateStatus("Ready. Say Hey Jarvis or tap Talk now.")
+                    break
+                }
+
+                updateStatus("You said: ${recognized.take(90)}")
+                val toolResult = tools.execute(recognized)
+
+                if (toolResult != null) {
+                    router.rememberToolExchange(recognized, toolResult.spokenMessage)
+                    tts?.speak(toolResult.spokenMessage, AppSettings.ttsSpeed(this))
+                } else {
+                    val reply = router.respondDetailed(recognized)
+                    tts?.speak(reply.text, AppSettings.ttsSpeed(this))
+                    updateStatus("Reply from ${reply.source}.")
+                }
+
+                if (!stopping.get()) {
+                    updateStatus("Conversation active. Listening for your next request…")
+                }
             }
-            updateStatus("You said: ${recognized.take(90)}")
-            val toolResult = tools.execute(recognized)
-            if (toolResult != null) {
-                router.rememberToolExchange(recognized, toolResult.spokenMessage)
-                tts?.speak(toolResult.spokenMessage, AppSettings.ttsSpeed(this))
-                updateStatus("Ready. Handled on device. Say Hey Jarvis or tap Talk now.")
-                return
-            }
-            val reply = router.respondDetailed(recognized)
-            tts?.speak(reply.text, AppSettings.ttsSpeed(this))
-            updateStatus("Ready. Last answer from ${reply.source}.")
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
