@@ -81,7 +81,7 @@ class SpeechToTextEngine(context: Context) : Closeable {
         val senseVoice = ModelStore.senseVoiceFiles(files)
         val whisper = ModelStore.whisperFiles(files)
         val modelConfig = when {
-            senseVoice != null -> OfflineModelConfig(
+            senseVoice != null && whisper == null -> OfflineModelConfig(
                 senseVoice = OfflineSenseVoiceModelConfig(
                     model = senseVoice.first.absolutePath,
                     language = "en",
