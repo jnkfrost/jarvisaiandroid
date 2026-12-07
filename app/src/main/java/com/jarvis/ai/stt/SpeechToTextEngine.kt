@@ -189,9 +189,9 @@ class SpeechToTextEngine(context: Context) : Closeable {
         const val SAMPLE_RATE = 16_000
         const val FEATURE_DIM = 80
         const val FRAME_SAMPLES = 1_600 // 100 ms
-        const val PRE_ROLL_FRAMES = 3
-        const val SILENCE_SAMPLES = 12_800 // 800 ms
+        const val PRE_ROLL_FRAMES = 5
+        const val SILENCE_SAMPLES = 19_200 // 1200 ms
         const val MAX_RECORDING_SECONDS = 20
-        const val SPEECH_RMS_THRESHOLD = 0.012f
+        const val SPEECH_RMS_THRESHOLD = 0.008f
     }
 }
